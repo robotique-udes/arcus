@@ -17,6 +17,7 @@ private:
         "/home/arcus/arcus/resources/waypoints/waypoints.csv";
     static constexpr const char* DEFAULT_WAYPOINTS_TOPIC = "/waypoints";
     static constexpr const uint8_t DEFAULT_QOS = 1;
+    static constexpr const char* DEFAULT_MAP_TOPIC = "/map";
 
     void handleRosParam();
     void loadWaypointsFromCSV();
@@ -28,6 +29,7 @@ private:
     rclcpp::Subscription<nav_msgs::msg::Path>::SharedPtr raceline_subscription_;
     std::string _waypointsFilePath = DEFAULT_WAYPOINTS_CSV_FILE_NAME;
     std::string _waypointsTopic = DEFAULT_WAYPOINTS_TOPIC;
+    std::string _mapTopic = DEFAULT_MAP_TOPIC;
     nav_msgs::msg::Path raceline_;
 };
 

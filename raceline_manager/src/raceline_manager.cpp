@@ -1,4 +1,5 @@
 #include "raceline_manager.hpp"
+#include <nav_msgs/msg/occupancy_grid.hpp>
 
 #include <cmath>
 #include <fstream>
@@ -20,9 +21,15 @@ void RacelineManager::handleRosParam()
         DEFAULT_WAYPOINTS_CSV_FILE_NAME);
     this->declare_parameter<std::string>("waypoints_topic", DEFAULT_WAYPOINTS_TOPIC);
     this->declare_parameter<std::string>("frame_id", "map");
+    this->declare_parameter<std::string>(
+        "map_topic",
+        DEFAULT_MAP_TOPIC);
+    
+
 
     _waypointsFilePath = this->get_parameter("waypoints_file_path").as_string();
     _waypointsTopic = this->get_parameter("waypoints_topic").as_string();
+    _mapTopic = this->get_parameter("map_topic").as_string();
     raceline_.header.frame_id = this->get_parameter("frame_id").as_string();
 
     RCLCPP_INFO(this->get_logger(), "Waypoints file path: %s", _waypointsFilePath.c_str());
@@ -42,7 +49,36 @@ void RacelineManager::initRosElements()
             {
                 waypointsCallback(msg);
             });
+
+    map_subscription_ =
+        this->create_subscription<nav_msgs::msg::OccupancyGrid>(
+            _mapTopic,
+            qos,
+            [this](const nav_msgs::msg::Path& msg)
+            {
+                mapCallback(msg);
+            });
 }
+
+void RacelineManager::mapCallback(const nav_msgs::msg::Path& msg)
+{
+    nav_msgs::msg::OccupancyGrid map_;
+    bool mapReceived_ = false;
+
+    RCLCPP_INFO(
+        this->get_logger(),
+        "Received map %ux%u (resolution %.3f)",
+        msg.info.width,
+        msg.info.height,
+        msg.info.resolution);
+
+    const int col = static_cast<int>((x - map_.info.origin.position.x) / map_.info.resolution);
+    const int row = static_cast<int>((y - map_.info.origin.position.y) / map_.info.resolution);
+    const int8_t value = map_.data[row * map_.info.width + col];
+    
+}
+
+
 
 void RacelineManager::waypointsCallback(const nav_msgs::msg::Path& msg)
 {
