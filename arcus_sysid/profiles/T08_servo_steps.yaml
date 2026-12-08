@@ -1,0 +1,27 @@
+# T08 — servo dynamics (method A, while driving). Steering steps at 1.2 m/s, held 1 s, 5 repetitions per
+# amplitude, then direct reversals -0.3 -> +0.3. The car pauses after each block so it can be repositioned
+# (each block drives about 25 m while weaving).
+test_id: T08
+description: Steering steps 0.05 / 0.15 / 0.30 rad and reversals at 1.2 m/s
+limits: {max_speed: 1.5, max_steering: 0.30}
+segments:
+  - for: {name: a, values: [0.05, 0.15, 0.30]}
+    pause_after_each: true
+    segments:
+      - {name: "a$a_accelerate", duration: {accel: 1.0}, speed: {type: ramp, start: 0.0, end: 1.2}, steering: 0.0}
+      - {name: "a$a_settle", duration: 1.0, speed: 1.2}
+      - repeat: 5
+        segments:
+          - {name: "a$a_plus", duration: 1.0, steering: "$a"}
+          - {name: "a$a_center1", duration: 1.0, steering: 0.0}
+          - {name: "a$a_minus", duration: 1.0, steering: "-$a"}
+          - {name: "a$a_center2", duration: 1.0, steering: 0.0}
+      - {name: "a$a_stop", duration: {accel: 1.0}, speed: {type: ramp, start: 1.2, end: 0.0}}
+  - {name: reversal_accelerate, duration: {accel: 1.0}, speed: {type: ramp, start: 0.0, end: 1.2}, steering: 0.0}
+  - {name: reversal_settle, duration: 1.0, speed: 1.2, steering: -0.3}
+  - repeat: 5
+    segments:
+      - {name: reversal_plus, duration: 1.0, steering: 0.3}
+      - {name: reversal_minus, duration: 1.0, steering: -0.3}
+  - {name: reversal_center, duration: 1.0, steering: 0.0}
+  - {name: reversal_stop, duration: {accel: 1.0}, speed: {type: ramp, start: 1.2, end: 0.0}}

@@ -29,6 +29,8 @@ MasterNode::MasterNode():
     _controllerDriveTopic = this->declare_parameter<std::string>("controller_drive_topic", DEFAULT_CONTROLLER_DRIVE_TOPIC);
     _safetyDriveTopic = this->declare_parameter<std::string>("safety_drive_topic", DEFAULT_SAFETY_DRIVE_TOPIC);
     _purePursuitDriveTopic = this->declare_parameter<std::string>("pure_pursuit_drive_topic", DEFAULT_PURE_PURSUIT_DRIVE_TOPIC);
+    _sysidDriveTopic = this->declare_parameter<std::string>("sysid_drive_topic", DEFAULT_SYSID_DRIVE_TOPIC);
+    _driveFrameId = this->declare_parameter<std::string>("drive_frame_id", DEFAULT_DRIVE_FRAME_ID);
     _driveTopic = this->declare_parameter<std::string>("drive_topic", DEFAULT_DRIVE_TOPIC);
     _deadmanTopic = this->declare_parameter<std::string>("deadman_topic", DEFAULT_DEADMAN_TOPIC);
     _nodeErrorTopic = this->declare_parameter<std::string>("node_error_topic", DEFAULT_NODE_ERROR_TOPIC);
@@ -90,6 +92,11 @@ MasterNode::MasterNode():
         _controllerDriveTopic,
         10,
         std::bind(&MasterNode::controllerDriveCallback, this, std::placeholders::_1));
+
+    _sysidDriveSubscriber = this->create_subscription<ackermann_msgs::msg::AckermannDriveStamped>(
+        _sysidDriveTopic,
+        10,
+        std::bind(&MasterNode::sysidDriveCallback, this, std::placeholders::_1));
 
     _deadmanSubscriber
         = this->create_subscription<std_msgs::msg::Bool>(_deadmanTopic,
@@ -184,6 +191,13 @@ void MasterNode::controllerDriveCallback(const ackermann_msgs::msg::AckermannDri
     this->tryPublishDriveCommand();
 }
 
+void MasterNode::sysidDriveCallback(const ackermann_msgs::msg::AckermannDriveStamped::SharedPtr msg)
+{
+    this->markSourceOnline(arcus_msgs::msg::ErrorCode::SYSID);
+    driveCommands[arcus_msgs::msg::ErrorCode::SYSID] = *msg;
+    this->tryPublishDriveCommand();
+}
+
 void MasterNode::markSourceOnline(size_t source)
 {
     if (source >= SOURCE_COUNT)
@@ -197,7 +211,14 @@ void MasterNode::markSourceOnline(size_t source)
 
 void MasterNode::deadmanCallback(const std_msgs::msg::Bool::SharedPtr msg)
 {
+    const bool changed = _deadmanActive != msg->data;
     _deadmanActive = msg->data;
+
+    // Apply a dead-man change right away instead of waiting for the next message from another source
+    if (changed)
+    {
+        this->tryPublishDriveCommand();
+    }
 }
 
 void MasterNode::speedLimitCallback(const std_msgs::msg::Float64::SharedPtr msg)
@@ -365,6 +386,22 @@ MasterNode::DriveState MasterNode::determineDriveState() const
         return DriveState::SAFETY_EMERGENCY;
     }
 
+    // System identification (arcus_sysid) drives open loop and must not be taken over by the autonomous
+    // controllers, forced algorithms or localization checks. Only the safety emergency brake and the gamepad
+    // override it. A zero command is a valid sysid command, so readiness does not use hasCommand().
+    if (_nodeOnline[arcus_msgs::msg::ErrorCode::SYSID])
+    {
+        if (emergencyBrakeEngaged && _nodeOnline[arcus_msgs::msg::ErrorCode::SAFETY])
+        {
+            return DriveState::SAFETY_EMERGENCY;
+        }
+        if (controller_ready)
+        {
+            return DriveState::CONTROLLER;
+        }
+        return DriveState::SYSID;
+    }
+
     if (ppRecoveryEngaged && _nodeOnline[arcus_msgs::msg::ErrorCode::PURE_PURSUIT]
         && hasCommand(driveCommands[arcus_msgs::msg::ErrorCode::PURE_PURSUIT]) && !controller_ready)
     {
@@ -488,6 +525,11 @@ void MasterNode::tryPublishDriveCommand()
             _lastNonEmergencySteering = this->driveCommands[arcus_msgs::msg::ErrorCode::DISPARITY].drive.steering_angle;
             _hasLastNonEmergencySteering = true;
             break;
+        case DriveState::SYSID:
+            selected_cmd = this->driveCommands[arcus_msgs::msg::ErrorCode::SYSID];
+            _lastNonEmergencySteering = this->driveCommands[arcus_msgs::msg::ErrorCode::SYSID].drive.steering_angle;
+            _hasLastNonEmergencySteering = true;
+            break;
         case DriveState::NONE:
             selected_cmd = _emptyMsg;
             selected_cmd.drive.speed = 0.0;
@@ -495,7 +537,11 @@ void MasterNode::tryPublishDriveCommand()
             break;
     }
 
-    const uint64_t now_ns = static_cast<uint64_t>(this->now().nanoseconds());
+    const rclcpp::Time now = this->now();
+    selected_cmd.header.stamp = now;
+    selected_cmd.header.frame_id = _driveFrameId;
+
+    const uint64_t now_ns = static_cast<uint64_t>(now.nanoseconds());
     const uint64_t override_timeout_ns = static_cast<uint64_t>(_sectionOverrideTimeoutMs) * 1000000ULL;
     const bool speed_limit_active = (now_ns - _lastSpeedLimitNs) <= override_timeout_ns;
     if (speed_limit_active && selected_cmd.drive.speed > _forcedMaxSpeed)

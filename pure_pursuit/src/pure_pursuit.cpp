@@ -78,7 +78,7 @@ void PurePursuit::CB_publishDriveCmd(void)
 
     ackermann_msgs::msg::AckermannDriveStamped driveCmd;
     driveCmd.header.stamp = this->now();
-    driveCmd.header.frame_id = "base_link";
+    driveCmd.header.frame_id = "ego_racecar/base_link";
     driveCmd.drive.steering_angle = steeringAngle;
 
     if (_recoveryActive)

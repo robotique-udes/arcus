@@ -1,0 +1,17 @@
+# T09 — VESC speed loop. Speed steps 1 -> 3 -> 5 and 5 -> 2 -> 4 m/s, held 1.5 s, in a straight line.
+# Two passes of about 18 m and 22 m; reposition the car during the pause. Run it once with a full battery
+# and once half charged. Needs max_speed:=5.0 at launch.
+test_id: T09
+description: Speed steps 1-3-5 and 5-2-4 m/s, straight line
+limits: {max_speed: 5.0}
+segments:
+  - {name: p1_accelerate, duration: {accel: 1.5}, speed: {type: ramp, start: 0.0, end: 1.0}, steering: 0.0}
+  - {name: p1_hold_1, duration: 1.5, speed: 1.0}
+  - {name: p1_step_3, duration: 1.5, speed: 3.0}
+  - {name: p1_step_5, duration: 1.5, speed: 5.0}
+  - {name: p1_stop, duration: {accel: 3.0}, speed: {type: ramp, start: 5.0, end: 0.0}, pause_after: true}
+  - {name: p2_accelerate, duration: {accel: 2.5}, speed: {type: ramp, start: 0.0, end: 5.0}}
+  - {name: p2_hold_5, duration: 1.0, speed: 5.0}
+  - {name: p2_step_2, duration: 1.5, speed: 2.0}
+  - {name: p2_step_4, duration: 1.5, speed: 4.0}
+  - {name: p2_stop, duration: {accel: 3.0}, speed: {type: ramp, start: 4.0, end: 0.0}}

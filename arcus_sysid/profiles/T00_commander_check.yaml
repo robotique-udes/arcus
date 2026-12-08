@@ -1,0 +1,15 @@
+# T00 step 6 — commander check. WHEELS OFF THE GROUND (car on a stand).
+# Compare /sysid/drive with /drive and the VESC topics: every command must reach the VESC unchanged.
+test_id: T00
+description: Commander check on a stand, wheels off the ground
+limits: {max_speed: 2.0, max_steering: 0.30}
+segments:
+  - {name: steer_left, duration: 1.0, speed: 0.0, steering: 0.2}
+  - {name: steer_right, duration: 1.0, steering: -0.2}
+  - {name: steer_center, duration: 1.0, steering: 0.0}
+  - {name: spin_up, duration: {accel: 1.0}, speed: {type: ramp, start: 0.0, end: 1.0}}
+  - {name: speed_1, duration: 1.0, speed: 1.0}
+  - {name: speed_2, duration: 1.0, speed: 2.0}
+  - {name: steering_chirp, duration: 5.0, speed: 1.0,
+     steering: {type: chirp, amplitude: 0.15, f0_hz: 0.5, f1_hz: 3.0}}
+  - {name: spin_down, duration: {accel: 1.0}, speed: {type: ramp, start: 1.0, end: 0.0}, steering: 0.0}

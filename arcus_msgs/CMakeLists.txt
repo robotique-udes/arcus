@@ -14,6 +14,7 @@ set(DEPENDENCY_LIST
   set(MSGS
     "msg/ControllerType.msg"
     "msg/ErrorCode.msg"
+    "msg/SysidMarker.msg"
     )
   set(SRVS
     "srv/DemoSrv.srv"

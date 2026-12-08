@@ -10,6 +10,8 @@ arcus:
       controller_drive_topic: /controller/drive
       safety_drive_topic: /safety/drive
       pure_pursuit_drive_topic: /pure_pursuit/drive
+      sysid_drive_topic: /sysid/drive
+      drive_frame_id: ego_racecar/base_link
       drive_topic: /drive
       deadman_topic: /deadman_active
       node_error_topic: /node_error_code

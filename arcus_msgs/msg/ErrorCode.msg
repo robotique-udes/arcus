@@ -9,6 +9,7 @@ uint16 GUI = 6
 uint16 MASTER = 7
 uint16 SAFETY = 8
 uint16 PARTICLE_FILTER = 9
+uint16 SYSID = 10
 
 # Error code enum
 uint16 OK = 0

@@ -1,0 +1,13 @@
+# T12 — total delay. Steering chirp at 2 m/s: 0.1 rad, 0.5 -> 4 Hz over 15 s, 3 repetitions
+# (about 35 m each; reposition during the pauses). For the speed-step part, reuse T09.
+test_id: T12
+description: Steering chirp 0.1 rad, 0.5 to 4 Hz over 15 s, at 2 m/s
+limits: {max_speed: 2.5, max_steering: 0.15}
+segments:
+  - repeat: 3
+    pause_after_each: true
+    segments:
+      - {name: "accelerate_$rep", duration: {accel: 1.5}, speed: {type: ramp, start: 0.0, end: 2.0}, steering: 0.0}
+      - {name: "settle_$rep", duration: 1.0, speed: 2.0}
+      - {name: "chirp_$rep", duration: 15.0, steering: {type: chirp, amplitude: 0.1, f0_hz: 0.5, f1_hz: 4.0}}
+      - {name: "stop_$rep", duration: {accel: 2.0}, speed: {type: ramp, start: 2.0, end: 0.0}, steering: 0.0}

@@ -1,0 +1,18 @@
+# T06 — steering gain and table. Constant-steering circles at low speed, 9 values left and right.
+# 0.6 m/s keeps a_y = v^2/R below 0.5 m/s^2 even at full lock (R = 0.86 m at 0.36 rad).
+# Each circle lasts 1.75 laps (the first quarter lap is discarded). Small angles need a lot of room:
+# 0.04 rad is a 16 m diameter circle. Remove the values the test area cannot fit.
+# The wheelbase is used to compute the duration of a lap: update it after T01.
+test_id: T06
+description: Constant-steering circles at 0.6 m/s, 9 steering values per side
+vehicle: {wheelbase: 0.325}
+limits: {max_speed: 1.0, max_steering: 0.36}
+segments:
+  - for: {name: d, values: [0.36, 0.32, 0.28, 0.24, 0.20, 0.16, 0.12, 0.08, 0.04]}
+    segments:
+      - {name: "left_$d_accelerate", duration: {accel: 0.5}, speed: {type: ramp, start: 0.0, end: 0.6}, steering: "$d"}
+      - {name: "left_$d_circle", duration: {laps: 1.75}, speed: 0.6}
+      - {name: "left_$d_stop", duration: {accel: 0.5}, speed: {type: ramp, start: 0.6, end: 0.0}, pause_after: true}
+      - {name: "right_$d_accelerate", duration: {accel: 0.5}, speed: {type: ramp, start: 0.0, end: 0.6}, steering: "-$d"}
+      - {name: "right_$d_circle", duration: {laps: 1.75}, speed: 0.6}
+      - {name: "right_$d_stop", duration: {accel: 0.5}, speed: {type: ramp, start: 0.6, end: 0.0}, pause_after: true}

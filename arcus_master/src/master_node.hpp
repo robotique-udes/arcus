@@ -11,12 +11,14 @@
 
 class MasterNode : public rclcpp::Node
 {
-    static constexpr std::size_t SOURCE_COUNT = 10U;
+    static constexpr std::size_t SOURCE_COUNT = 11U;
 
     static constexpr const char* DEFAULT_DISPARITY_DRIVE_TOPIC = "/disparity/drive";
     static constexpr const char* DEFAULT_CONTROLLER_DRIVE_TOPIC = "/controller/drive";
     static constexpr const char* DEFAULT_SAFETY_DRIVE_TOPIC = "/safety/drive";
     static constexpr const char* DEFAULT_PURE_PURSUIT_DRIVE_TOPIC = "/pure_pursuit/drive";
+    static constexpr const char* DEFAULT_SYSID_DRIVE_TOPIC = "/sysid/drive";
+    static constexpr const char* DEFAULT_DRIVE_FRAME_ID = "ego_racecar/base_link";
 
     static constexpr const char* DEFAULT_DRIVE_TOPIC = "/drive";
     static constexpr const char* DEFAULT_DEADMAN_TOPIC = "/deadman_active";
@@ -46,6 +48,7 @@ class MasterNode : public rclcpp::Node
         CONTROLLER,
         PURE_PURSUIT,
         DISPARITY,
+        SYSID,
     };
 
     void mainLoop();
@@ -83,6 +86,8 @@ class MasterNode : public rclcpp::Node
     std::string _controllerDriveTopic = DEFAULT_CONTROLLER_DRIVE_TOPIC;
     std::string _safetyDriveTopic = DEFAULT_SAFETY_DRIVE_TOPIC;
     std::string _purePursuitDriveTopic = DEFAULT_PURE_PURSUIT_DRIVE_TOPIC;
+    std::string _sysidDriveTopic = DEFAULT_SYSID_DRIVE_TOPIC;
+    std::string _driveFrameId = DEFAULT_DRIVE_FRAME_ID;
     std::string _driveTopic = DEFAULT_DRIVE_TOPIC;
     std::string _deadmanTopic = DEFAULT_DEADMAN_TOPIC;
     std::string _nodeErrorTopic = DEFAULT_NODE_ERROR_TOPIC;
@@ -115,6 +120,7 @@ class MasterNode : public rclcpp::Node
     void safetyDriveCallback(const ackermann_msgs::msg::AckermannDriveStamped::SharedPtr msg);
     void purePursuitDriveCallback(const ackermann_msgs::msg::AckermannDriveStamped::SharedPtr msg);
     void controllerDriveCallback(const ackermann_msgs::msg::AckermannDriveStamped::SharedPtr msg);
+    void sysidDriveCallback(const ackermann_msgs::msg::AckermannDriveStamped::SharedPtr msg);
     void deadmanCallback(const std_msgs::msg::Bool::SharedPtr msg);
     void speedLimitCallback(const std_msgs::msg::Float64::SharedPtr msg);
     void forceAlgoCallback(const std_msgs::msg::String::SharedPtr msg);
@@ -129,6 +135,7 @@ class MasterNode : public rclcpp::Node
     rclcpp::Subscription<ackermann_msgs::msg::AckermannDriveStamped>::SharedPtr _safetyDriveSubscriber;
     rclcpp::Subscription<ackermann_msgs::msg::AckermannDriveStamped>::SharedPtr _purePursuitDriveSubscriber;
     rclcpp::Subscription<ackermann_msgs::msg::AckermannDriveStamped>::SharedPtr _controllerDriveSubscriber;
+    rclcpp::Subscription<ackermann_msgs::msg::AckermannDriveStamped>::SharedPtr _sysidDriveSubscriber;
     rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr _deadmanSubscriber;
     rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr _speedLimitSubscriber;
     rclcpp::Subscription<std_msgs::msg::String>::SharedPtr _forceAlgoSubscriber;

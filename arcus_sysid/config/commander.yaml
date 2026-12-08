@@ -1,0 +1,47 @@
+sysid_commander:
+  ros__parameters:
+    # Hard limits: the node refuses to load a profile that exceeds them 
+    max_speed: 3.0          # m/s
+    max_steering: 0.40      # rad
+    
+    on_release: retry
+
+    deadman_timeout_s: 0.3
+
+    # Zero command held after the run ends, before the node exits
+    stop_hold_s: 0.5
+    heartbeat_period_s: 0.05
+    drive_topic: /sysid/drive
+    marker_topic: /sysid/marker
+    deadman_topic: /deadman_active
+    node_error_topic: /node_error_code
+
+    # Automatic recording
+    record: true
+    record_dir: ~/sysid_bags      
+    surface: unknown-surface      # set it at launch: surface:=polished-concrete
+    variant: default              # e.g. full-battery, 80pct
+    note: ""                      # free text stored in sysid_run.yaml
+    storage: mcap
+    discovery_wait_s: 1.0         # wait for topic discovery before checking the topics
+    record_warmup_s: 2.0          # wait after starting the recorder before allowing the run
+    git_repo: ~/arcus             # its commit is stored in sysid_run.yaml
+   
+    required_topics: [/drive, /deadman_active, /tf]
+
+    record_topics:
+      - /drive
+      - /sysid/drive
+      - /sysid/marker
+      - /deadman_active
+      - /node_error_code
+      - /master_error_code
+      - /sensors/core
+      - /sensors/servo_position_command
+      - /imu/raw
+      - /scan
+      - /pf/pose/odom
+      - /odometry/filtered
+      - /odom
+      - /tf
+      - /tf_static

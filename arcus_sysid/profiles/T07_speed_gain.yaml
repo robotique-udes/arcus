@@ -1,0 +1,15 @@
+# T07 — speed gain. Straight line with 10 m of usable length plus acceleration and braking zones.
+# 3 passes per speed; reposition the car during the pauses. Needs max_speed:=6.0 at launch.
+# Remove the speeds the available straight cannot fit (6 m/s needs about 9 + 10 + 6 = 25 m).
+test_id: T07
+description: Constant-speed passes over 10 m, 1 to 6 m/s, 3 passes each
+limits: {max_speed: 6.0}
+segments:
+  - for: {name: v, values: [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]}
+    segments:
+      - repeat: 3
+        pause_after_each: true
+        segments:
+          - {name: "v$v_accelerate", duration: {accel: 2.0}, speed: {type: ramp, start: 0.0, end: "$v"}, steering: 0.0}
+          - {name: "v$v_measure", duration: {distance: 10.0}, speed: "$v"}
+          - {name: "v$v_stop", duration: {accel: 3.0}, speed: {type: ramp, start: "$v", end: 0.0}}
