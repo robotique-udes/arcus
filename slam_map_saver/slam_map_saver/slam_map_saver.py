@@ -50,7 +50,7 @@ class MapSaverCliNode(Node):
             subprocess.run(
                 ["ros2", "run", "nav2_map_server", "map_saver_cli",
                  "-f", map_file,
-                 "--ros-args", "--remap", "/map:=/slam_map"],
+                 "--ros-args", "--remap", "/map:=/slam_map", "-p", "map_subscribe_transient_local:=true"],
                 check=True
             )
 
